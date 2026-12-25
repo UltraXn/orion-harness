@@ -356,6 +356,9 @@ def _build_red_pytest_command(
     if sys.platform == "win32" and not (root / "tests" / "conftest.py").exists():
         if not any(arg.startswith("--allow-hosts") for arg in cmd):
             cmd.append("--allow-hosts=127.0.0.1")
+    elif sys.platform != "win32" and not (root / "tests" / "conftest.py").exists():
+        if "--allow-unix-socket" not in cmd:
+            cmd.append("--allow-unix-socket")
 
     return cmd
 
