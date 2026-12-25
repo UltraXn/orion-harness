@@ -173,6 +173,7 @@ def _patch_exec(
 async def test_is_available_present_and_missing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     fake_bin = tmp_path / "opencode.exe"
     fake_bin.write_text("stub", encoding="utf-8")
+    fake_bin.chmod(0o755)
 
     ok, resolved = await OpenCodeBackend(binary_override=str(fake_bin)).is_available()
     assert ok is True
@@ -210,6 +211,7 @@ async def test_require_level_zero_enforced_before_spawning(
 ) -> None:
     fake_bin = tmp_path / "tool.exe"
     fake_bin.write_text("stub", encoding="utf-8")
+    fake_bin.chmod(0o755)
     calls = _patch_exec(monkeypatch, lambda *_a, **_kw: FakeAsyncProcess())
 
     backend = backend_factory(str(fake_bin))
@@ -279,6 +281,7 @@ async def test_acp_handshake_updates_redaction_and_malformed_lines(
 ) -> None:
     fake_bin = tmp_path / "opencode.exe"
     fake_bin.write_text("stub", encoding="utf-8")
+    fake_bin.chmod(0o755)
 
     secret_ant = _fake_anthropic_key()
     secret_gh = _fake_github_token()
@@ -444,6 +447,7 @@ async def test_acp_handshake_updates_redaction_and_malformed_lines(
 async def test_acp_cancel_and_timeout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     fake_bin = tmp_path / "opencode.exe"
     fake_bin.write_text("stub", encoding="utf-8")
+    fake_bin.chmod(0o755)
 
     # 1. Cancel sends session/cancel, waits gracefully, then kills stubborn subprocess and returns ABORTED
     sent_methods: list[dict[str, Any]] = []
@@ -518,6 +522,7 @@ async def test_acp_cancel_and_timeout(tmp_path: Path, monkeypatch: pytest.Monkey
 async def test_opencode_cli_json_mode(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     fake_bin = tmp_path / "opencode.exe"
     fake_bin.write_text("stub", encoding="utf-8")
+    fake_bin.chmod(0o755)
     secret = _fake_openai_key()
 
     ndjson_lines = [
@@ -570,6 +575,7 @@ async def test_opencode_cli_json_mode(tmp_path: Path, monkeypatch: pytest.Monkey
 async def test_pi_cli_json_and_rpc_modes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     fake_bin = tmp_path / "pi.exe"
     fake_bin.write_text("stub", encoding="utf-8")
+    fake_bin.chmod(0o755)
     pi_agent_dir = str(tmp_path / "pi-agent")
     monkeypatch.setenv("PI_CODING_AGENT_DIR", pi_agent_dir)
     monkeypatch.setenv("DISCORD_TOKEN", _fake_discord_token())
@@ -664,6 +670,7 @@ async def test_claude_code_backend_fail_closed_stream_redaction_and_errors(
 ) -> None:
     fake_bin = tmp_path / "claude.exe"
     fake_bin.write_text("stub", encoding="utf-8")
+    fake_bin.chmod(0o755)
 
     ant_key = _fake_anthropic_key()
     discord_tok = _fake_discord_token()
@@ -861,6 +868,7 @@ async def test_acp_unsolicited_request_and_error_paths(
 ) -> None:
     fake_bin = tmp_path / "pi.exe"
     fake_bin.write_text("stub", encoding="utf-8")
+    fake_bin.chmod(0o755)
 
     # 1. Server sends unsolicited agent->client request; client rejects fail-closed (-32601)
     procs: list[FakeAsyncProcess] = []
@@ -919,6 +927,7 @@ async def test_pi_rpc_cancel_and_claude_result_error_and_fallback(
 ) -> None:
     fake_bin = tmp_path / "cli.exe"
     fake_bin.write_text("stub", encoding="utf-8")
+    fake_bin.chmod(0o755)
 
     # 1. Pi RPC cancel sends abort command and returns ABORTED
     rpc_procs: list[FakeAsyncProcess] = []
@@ -951,6 +960,7 @@ async def test_pi_rpc_cancel_and_claude_result_error_and_fallback(
     # 2. Claude Code result(is_error=True) + valid external_cli_bin override (stem == "claude")
     claude_bin = tmp_path / "claude.exe"
     claude_bin.write_text("stub", encoding="utf-8")
+    claude_bin.chmod(0o755)
     _patch_exec(
         monkeypatch,
         lambda *_a, **_kw: FakeAsyncProcess(
@@ -999,6 +1009,7 @@ async def test_security_external_cli_bin_stem_and_flag_injection(
     claude_bin = tmp_path / "claude.exe"
     for p in (opencode_bin, pi_bin, claude_bin):
         p.write_text("stub", encoding="utf-8")
+        p.chmod(0o755)
 
     calls = _patch_exec(
         monkeypatch,
@@ -1081,6 +1092,7 @@ async def test_pi_rpc_persistent_process_clean_shutdown_after_agent_end(
 ) -> None:
     pi_bin = tmp_path / "pi.exe"
     pi_bin.write_text("stub", encoding="utf-8")
+    pi_bin.chmod(0o755)
 
     # Persistent daemon stays alive after agent_end until terminated with rc=-15
     procs: list[FakeAsyncProcess] = []

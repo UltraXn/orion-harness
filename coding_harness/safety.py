@@ -534,7 +534,7 @@ _FALLBACK_LETHAL_PATTERNS: tuple[re.Pattern[str], ...] = (
 
 
 def _normalize_binary_stem(executable: str) -> str:
-    name = Path(executable.strip()).name.lower()
+    name = Path(executable.strip().replace("\\", "/")).name.lower()
     for ext in (".exe", ".cmd", ".bat"):
         if name.endswith(ext):
             return name[: -len(ext)]
